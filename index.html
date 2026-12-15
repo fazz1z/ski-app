@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Лыжи дома">
+<meta name="theme-color" content="#0b3a6e">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Лыжи: тренировки дома</title>
+<meta name="claude:search" content="Методичка домашних упражнений для горнолыжника: десять упражнений на ноги, баланс и закантовку, каждое с анимированной фигуркой, техникой и ошибками. Встроенный таймер круговой тренировки с тремя уровнями на шесть недель. Похоже на фитнес-приложение с интервальным таймером.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1724);--ink:light-dark(#0f1b2a,#eaf2fb);--soft:light-dark(#4a5a6c,#a9bccf);--blue:#0b3a6e;--sky:light-dark(#dcebfa,#12304f);--red:#e5262b;--line:light-dark(#d9e2ec,#22384f);--card:light-dark(#f3f7fb,#0f2236);--fig:light-dark(#0b3a6e,#d6e8fb);--back:light-dark(#7d99b5,#5f7f9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;margin:0 0 .5em}
+h2{font-size:clamp(28px,5vw,44px)}h3{font-size:19px;line-height:1.25}
+p{margin:0 0 .9em;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+svg{display:block;width:100%;height:auto}
+button{font:800 16px Manrope,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--blue);background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding-top:max(clamp(28px,4vw,64px),calc(env(safe-area-inset-top) + 16px))}
+body{padding-bottom:env(safe-area-inset-bottom)}
+html{background:#0b3a6e}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,5.5vw,50px)}
+.hero p{color:#d6e8fb}
+.stage{background:#fff;color:#0f1b2a;border-radius:20px;padding:16px;--fig:#0b3a6e;--back:#7d99b5;--line:#d9e2ec;--ink:#0f1b2a}
+.stage svg{max-height:min(46vh,360px)}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.now b{font:800 20px Unbounded,sans-serif}
+#clock{font:800 clamp(44px,9vw,72px)/1 Unbounded,sans-serif;color:#e5262b}
+#phase{font-weight:800;color:#4a5a6c}
+.bar{height:10px;background:#dcebfa;border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:#e5262b}
+.lv{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.lv button,.ctl button{border-color:#fff;color:#fff}
+.lv button[aria-pressed=true]{background:#fff;color:#0b3a6e}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl #go{background:#e5262b;border-color:#e5262b}
+#hint{min-height:1.6em;font-weight:800;color:#e5262b;margin-top:6px}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>Тренировки горнолыжника дома</h1>
+   <p>Десять упражнений, которые готовят ноги, баланс и закантовку к сезону. Круговая тренировка 3 раза в неделю, 6 недель. Выбери уровень и нажми «Старт» — таймер поведёт по кругу и покажет каждое движение.</p>
+   <div class="lv" role="group" aria-label="Уровень" id="lv"></div>
+   <p id="sum" style="color:#fff;font-weight:800"></p>
+   <div class="ctl"><button id="go">Старт</button><button id="skip">Дальше</button><button id="reset">Сначала</button></div>
+  </div>
+  <div class="stage" aria-live="polite">
+   <div class="now"><b id="nm"></b><span id="phase">Готов</span></div>
+   <div id="big"></div>
+   <div class="now"><span id="clock">0:30</span><span id="cnt" style="font-weight:800;color:#4a5a6c"></span></div>
+   <div class="bar"><i id="pb"></i></div>
+   <div id="hint"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.warm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.warm div{background:var(--card);border-radius:16px;padding:16px 18px}
+.warm b{display:block;font-family:Unbounded,sans-serif;font-size:16px;margin-bottom:4px}
+</style>
+<section class="band" style="background:var(--sky)">
+ <div class="wrap">
+  <h2>Как заниматься</h2>
+  <div class="warm">
+   <div><b>Разминка 5 минут</b>Вращения в голеностопах, коленях и тазу, ходьба на месте с высоким коленом, 10 медленных приседаний, махи ногами вперёд и в стороны.</div>
+   <div><b>Круг</b>Все 10 упражнений подряд: работа, короткий отдых, следующее. Между кругами — минута отдыха. Упражнения на одну ногу — половину времени на каждую сторону, таймер подскажет.</div>
+   <div><b>Прогресс</b>Недели 1–2: 2 круга по 30 с. Недели 3–4: 3 круга по 40 с. Недели 5–6: 3 круга по 45 с, плюс усложнения из карточек.</div>
+   <div><b>Стоп-сигналы</b>Острая боль в колене или спине — упражнение прекратить. Колено всегда смотрит туда же, куда носок. Техника важнее количества.</div>
+  </div>
+  <p style="margin-top:14px"><b>Для новичка</b> хватит первых четырёх упражнений и 15–20 минут дома в застёгнутых лыжных ботинках: постоять, поприседать, почувствовать, как голень давит на язык.</p>
+ </div>
+</section>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.ex{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column}
+.ex.on{outline:3px solid var(--red)}
+.ex .f{background:var(--bg);border-radius:14px;padding:6px;cursor:pointer}
+.ex .f svg{max-height:260px}
+.ex h3{margin-top:14px}
+.why{color:var(--soft);font-weight:600}
+.ex ol{padding-left:1.2em;margin:.2em 0 .8em}.ex li{margin-bottom:.3em}
+.bad{border-top:1px solid var(--line);padding-top:8px;margin-top:auto}
+.bad b,.up b{color:var(--red)}
+.tap{font-size:13px;color:var(--soft);text-align:center;margin:4px 0 0}
+</style>
+<section class="band">
+ <div class="wrap">
+  <h2>10 упражнений с анимацией</h2>
+  <p>Нажми на анимацию — пауза, ещё раз — продолжить. Синим показана ближняя к тебе нога и рука, серо-голубым — дальняя.</p>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+<style>
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.wk div{border-radius:16px;padding:18px;background:var(--blue);color:#fff}
+.wk b{font:800 32px Unbounded,sans-serif;display:block}
+.wk span{color:#d6e8fb}
+</style>
+<section class="band" style="background:var(--sky)">
+ <div class="wrap">
+  <h2>План на 6 недель</h2>
+  <div class="wk" id="wk"></div>
+  <p style="margin-top:14px">Последнюю неделю перед поездкой снизь объём вдвое — ноги должны приехать на склон свежими.</p>
+ </div>
+</section>
+
+<script>
+{
+const R=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const X=[
+{n:'Присед в лыжной стойке',why:'Привычка правильной стойки: таз над ботинком, голень вперёд',dur:4,kt:[0,.4,.6,1],
+how:['Ступни на ширине таза, руки вперёд, как будто держишь палки.','Опускайся: таз назад-вниз, колени вперёд к носкам, голень наклонена, как в ботинке.','Вес на всей стопе, пятки не отрываются, спина ровная.'],
+bad:'Таз уходит далеко назад, руки опускаются — это «сидеть на заднике».',up:'пауза 2 с внизу',
+P:[[[100,38],[100,60],[100,118],[102,158],[100,197],[120,200],[98,158],[96,197],[116,200],[102,90],[104,116],[98,90],[100,116]],
+[[112,72],[104,92],[80,140],[122,158],[100,197],[120,200],[118,158],[96,197],[116,200],[122,106],[144,108],[118,106],[140,110]]],seq:[0,1,1,0]},
+{n:'Стульчик у стены',why:'Выносливость бёдер — чтобы не «гореть» на длинном спуске',dur:6,kt:[0,.25,.85,1],ex:'wall',
+how:['Спина прижата к стене, сползи до угла 90° в коленях.','Колени над пятками, ступни на ширине таза.','Руки вперёд, дыши ровно, держи время.'],
+bad:'Колени сводятся внутрь или уходят дальше носков.',up:'на одной ноге по 10 с, или с гантелью в руках',
+P:[[[62,38],[58,60],[56,118],[60,158],[60,197],[80,200],[58,158],[58,197],[78,200],[60,90],[62,116],[56,90],[58,116]],
+[[56,62],[52,84],[52,140],[98,150],[98,197],[118,200],[94,150],[94,197],[114,200],[72,100],[94,104],[68,100],[90,106]]],seq:[0,1,1,0]},
+{n:'Баланс на одной ноге',why:'Стабильность на внешней лыже и в голеностопе',dur:5,side:1,
+how:['Встань на одну ногу, колено опорной чуть согнуто.','Вторая нога поднята, руки в стороны для баланса.','Держи корпус ровно, исправляй равновесие стопой, а не руками.'],
+bad:'Колено опорной ноги прямое и «замкнуто», таз проваливается вбок.',up:'закрыть глаза, встать на подушку, добавить полуприсед',
+P:[[[100,36],[100,58],[100,116],[94,157],[94,196],[100,200],[114,148],[112,176],[118,178],[78,78],[58,90],[122,78],[142,90]],
+[[103,37],[102,59],[99,117],[94,157],[94,196],[100,200],[113,149],[111,177],[117,179],[79,82],[58,96],[124,75],[144,84]],
+[[97,37],[98,59],[101,117],[94,157],[94,196],[100,200],[115,147],[113,175],[119,177],[76,75],[56,84],[121,82],[142,96]]],seq:[0,1,0,2,0]},
+{n:'Прыжки конькобежца',why:'Перенос веса на внешнюю ногу и мягкое приземление',dur:3.2,kt:[0,.2,.35,.5,.7,.85,1],
+how:['Прыжок вбок с одной ноги на другую.','Приземляйся мягко на полусогнутую ногу, вторая уходит назад-накрест.','Зафиксируйся на 1–2 секунды, потом следующий прыжок.'],
+bad:'Приземление на прямую ногу, колено заваливается внутрь.',up:'прыгать дальше, фиксация 3 с',
+P:[[[80,56],[78,78],[70,130],[64,165],[62,197],[72,200],[86,164],[96,184],[100,186],[92,98],[104,118],[64,94],[52,110]],
+[[100,28],[100,50],[100,102],[92,136],[90,170],[98,172],[108,136],[110,170],[118,172],[84,66],[76,86],[116,66],[124,86]],
+[[120,56],[122,78],[130,130],[114,164],[104,184],[100,186],[136,165],[138,197],[128,200],[108,98],[96,118],[136,94],[148,110]]],seq:[0,0,1,2,2,1,0]},
+{n:'Колени-дворники',why:'Закантовка ногами без участия корпуса — основа карвинга',dur:3,
+how:['Полуприсед, ступни на ширине таза, руки перед собой.','Колени и лодыжки одновременно уходят влево, потом вправо.','Плечи и голова неподвижны — делай перед зеркалом.'],
+bad:'Вместе с коленями качается весь корпус.',up:'на мягкой подушке или в лыжных ботинках',
+P:[[[100,50],[100,72],[100,128],[88,162],[88,196],[82,201],[112,162],[112,196],[118,201],[84,98],[86,120],[116,98],[114,120]],
+[[100,50],[100,72],[96,128],[74,160],[88,196],[82,201],[98,160],[112,196],[118,201],[84,98],[86,120],[116,98],[114,120]],
+[[100,50],[100,72],[104,128],[102,160],[88,196],[82,201],[126,160],[112,196],[118,201],[84,98],[86,120],[116,98],[114,120]]],seq:[0,1,0,2,0]},
+{n:'Ангуляция у зеркала',why:'Положение «С»: ноги в дугу, плечи ровно над внешней лыжей',dur:5,kt:[0,.15,.35,.5,.65,.85,1],
+how:['Широкая стойка, колени согнуты.','Сдвинь бёдра и колени в сторону, а плечи оставь горизонтальными.','Внешняя рука идёт вперёд и чуть вниз. Задержись на 2 с, смени сторону.'],
+bad:'Плечи наклоняются вслед за бёдрами — это «завал», а не ангуляция.',up:'держать палку на плечах горизонтально',
+P:[[[100,48],[100,70],[100,126],[88,162],[82,196],[76,201],[112,162],[118,196],[124,201],[80,92],[74,112],[120,92],[126,112]],
+[[96,50],[95,72],[84,128],[70,160],[82,196],[76,201],[96,160],[118,196],[124,201],[76,92],[66,108],[116,96],[124,120]],
+[[104,50],[105,72],[116,128],[104,160],[82,196],[76,201],[130,160],[118,196],[124,201],[84,96],[76,120],[124,92],[134,108]]],seq:[0,1,1,0,2,2,0]},
+{n:'Болгарские выпады',why:'Сила одной ноги — основа нагрузки на внешнюю лыжу',dur:4,kt:[0,.4,.55,1],side:1,ex:'bench',
+how:['Задняя нога носком на стуле или диване, передняя — шаг вперёд.','Опускайся вертикально вниз, пока бедро передней ноги почти не станет параллельно полу.','Толкайся пяткой передней ноги вверх.'],
+bad:'Колено передней ноги уходит внутрь, корпус падает вперёд.',up:'гантели в руках, медленный спуск 3 с',
+P:[[[108,34],[104,56],[100,112],[116,155],[120,197],[140,200],[76,156],[44,148],[32,144],[106,86],[106,112],[102,86],[102,112]],
+[[104,66],[100,88],[92,142],[128,152],[120,197],[140,200],[72,182],[44,150],[32,146],[102,114],[100,140],[98,114],[96,140]]],seq:[0,1,1,0]},
+{n:'Шаги в стороны с резинкой',why:'Ягодичные держат колено от заваливания внутрь в дуге',dur:2.4,kt:[0,.35,.6,1],ex:'band',
+how:['Мини-резинка над коленями или на лодыжках, полуприсед.','Шаг в сторону, приставь вторую ногу, не давая резинке ослабнуть.','Половину времени — в одну сторону, половину — обратно.'],
+bad:'Колени сводятся, корпус раскачивается.',up:'резинка жёстче или ниже, на стопах',
+P:[[[100,52],[100,74],[100,130],[88,162],[90,196],[86,201],[112,162],[110,196],[114,201],[80,108],[92,128],[120,108],[108,128]],
+[[106,52],[106,74],[108,130],[90,162],[88,196],[84,201],[128,162],[134,196],[138,201],[86,108],[98,128],[126,108],[114,128]]],seq:[0,1,1,0]},
+{n:'Боковая планка',why:'Корпус держит форму «С» в дуге и не ломается на бугре',dur:5,kt:[0,.2,.5,.8,1],side:1,ex:'floor',
+how:['Лёжа на боку, локоть под плечом, ноги вместе.','Подними таз — тело в одну прямую линию от пяток до головы.','Держи время. Можно делать медленные подъёмы таза, как на анимации.'],
+bad:'Таз провисает или отходит назад, плечо «проваливается».',up:'поднять верхнюю ногу',
+P:[[[168,128],[150,142],[100,160],[64,180],[30,196],[26,201],[66,174],[32,190],[28,195],[150,198],[176,198],[150,114],[150,86]],
+[[168,132],[150,146],[100,182],[64,192],[30,196],[26,201],[66,186],[32,190],[28,195],[150,198],[176,198],[150,118],[150,90]]],seq:[1,0,0,0,1]},
+{n:'Имитация дуг под ритм',why:'Переход из канта в кант: сгибание, выпрямление, новая сторона',dur:4,
+how:['Из полуприседа переносишь вес на одну ногу, колени наклонены в сторону.','Через центр — выпрямись (это «перекантовка»).','Снова вниз, но уже в другую сторону. Ритмично, как серия поворотов.'],
+bad:'Плечи и руки качаются сильнее ног.',up:'добавить небольшой прыжок в центре',
+P:[[[100,40],[100,62],[100,118],[92,158],[90,196],[86,201],[108,158],[110,196],[114,201],[82,88],[78,112],[118,88],[122,112]],
+[[94,60],[93,82],[86,138],[70,166],[90,196],[86,201],[96,166],[110,196],[114,201],[74,104],[70,126],[112,108],[118,130]],
+[[106,60],[107,82],[114,138],[104,166],[90,196],[86,201],[130,166],[110,196],[114,201],[88,108],[82,130],[126,104],[130,126]]],seq:[1,0,2,0,1]}
+];
+const SEG=[[2,6,7,8,'b'],[1,11,12,'b'],[2,1,'f'],[2,3,4,5,'f'],[1,9,10,'f']];
+const pt=p=>p.join(' ');
+function fig(e,lbl){
+ const poses=e.seq.map(i=>e.P[i]),n=poses.length,kt=(e.kt||poses.map((_,i)=>+(i/(n-1)).toFixed(3))).join(';');
+ const ks=Array(n-1).fill('.45 0 .55 1').join(';');
+ const st=R?poses[Math.floor(n/2)]:poses[0];
+ const an=(a,f)=>R?'':`<animate attributeName="${a}" dur="${e.dur}s" repeatCount="indefinite" calcMode="spline" keyTimes="${kt}" keySplines="${ks}" values="${poses.map(f).join(';')}"/>`;
+ let s=`<svg viewBox="0 0 200 212" role="img" aria-label="${lbl}"><line x1="0" y1="202" x2="200" y2="202" stroke="var(--line)" stroke-width="3"/>`;
+ if(e.ex=='wall')s+=`<rect x="20" y="10" width="22" height="192" fill="var(--line)"/>`;
+ if(e.ex=='bench')s+=`<rect x="12" y="150" width="46" height="12" rx="4" fill="var(--back)"/><rect x="16" y="160" width="6" height="42" fill="var(--back)"/><rect x="48" y="160" width="6" height="42" fill="var(--back)"/>`;
+ if(e.ex=='floor')s+=`<rect x="10" y="202" width="180" height="6" rx="3" fill="var(--line)"/>`;
+ for(const g of SEG){const c=g[g.length-1],idx=g.slice(0,-1),d=p=>'M'+idx.map(i=>pt(p[i])).join(' L');
+  s+=`<path d="${d(st)}" fill="none" stroke="var(--${c=='b'?'back':'fig'})" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${an('d',d)}</path>`;}
+ if(e.ex=='band'){const m=(p,a,b)=>[(p[a][0]+p[b][0])/2,(p[a][1]+p[b][1])/2],d=p=>`M${pt(m(p,3,4))} L${pt(m(p,6,7))}`;
+  s+=`<path d="${d(st)}" stroke="#e5262b" stroke-width="5" stroke-linecap="round">${an('d',d)}</path>`;}
+ s+=`<circle cx="${st[0][0]}" cy="${st[0][1]}" r="13" fill="#e5262b">${an('cx',p=>p[0][0])}${an('cy',p=>p[0][1])}</circle></svg>`;
+ return s;
+}
+const list=document.getElementById('list');
+list.innerHTML=X.map((e,i)=>`<article class="ex" id="ex${i}"><div class="f" tabindex="0" role="button" aria-label="Пауза или продолжить анимацию">${fig(e,e.n)}</div><p class="tap">${i+1} из 10 · нажми — пауза</p><h3>${e.n}</h3><p class="why">${e.why}</p><ol>${e.how.map(h=>`<li>${h}</li>`).join('')}</ol>${e.side?'<p><b>На каждую сторону</b> — половина времени подхода.</p>':''}<p class="up"><b>Усложнить:</b> ${e.up}</p><p class="bad"><b>Ошибка:</b> ${e.bad}</p></article>`).join('');
+list.addEventListener('click',ev=>{const f=ev.target.closest('.f');if(!f)return;const s=f.querySelector('svg');s.animationsPaused()?s.unpauseAnimations():s.pauseAnimations()});
+list.addEventListener('keydown',ev=>{if(ev.key=='Enter'||ev.key==' '){const f=ev.target.closest('.f');if(f){ev.preventDefault();f.click()}}});
+
+const L=[{t:'Недели 1–2',r:2,w:30,p:30},{t:'Недели 3–4',r:3,w:40,p:20},{t:'Недели 5–6',r:3,w:45,p:15}];
+document.getElementById('wk').innerHTML=L.map(l=>`<div><b>${l.t}</b><span>${l.r} круга · ${l.w} с работа · ${l.p} с отдых · ≈ ${Math.round((l.r*X.length*(l.w+l.p)+(l.r-1)*60)/60)} мин</span></div>`).join('');
+const $=id=>document.getElementById(id);
+let lv=0;try{lv=+localStorage.getItem('skiLv')||0}catch(e){}
+let Q=[],qi=0,left=0,timer=null,ac=null;
+function build(){const l=L[lv];Q=[];for(let r=0;r<l.r;r++)X.forEach((e,i)=>{Q.push({k:'w',i,s:l.w,r});const last=i==X.length-1;if(!(last&&r==l.r-1))Q.push({k:'p',i:last?0:i+1,s:last?60:l.p,r})});qi=0;left=Q[0].s}
+function lvUI(){$('lv').innerHTML=L.map((l,i)=>`<button aria-pressed="${i==lv}" data-i="${i}">${l.t}</button>`).join('');const l=L[lv];$('sum').textContent=`${l.r} круга × 10 упражнений, ≈ ${Math.round((l.r*X.length*(l.w+l.p)+(l.r-1)*60)/60)} минут`}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let shown=-1;
+function draw(){const q=Q[qi];if(!q){$('nm').textContent='Готово!';$('phase').textContent='Тренировка завершена';$('clock').textContent='0:00';$('pb').style.width='100%';$('hint').textContent='Растяжка 5 минут: бёдра, икры, ягодичные.';return}
+ const e=X[q.i];if(shown!=q.i){$('big').innerHTML=fig(e,e.n);shown=q.i}
+ $('nm').textContent=e.n;$('phase').textContent=q.k=='w'?'Работа':(q.s==60?'Отдых между кругами · далее':'Отдых · далее');
+ $('clock').textContent=fmt(left);$('cnt').textContent=`Круг ${q.r+1}/${L[lv].r} · ${q.i+1}/10`;
+ $('pb').style.width=(100*(q.s-left)/q.s)+'%';
+ $('hint').textContent=q.k=='w'&&e.side&&left<=Math.floor(q.s/2)?'Смени сторону':(q.k=='w'?e.how[0]:'');
+ document.querySelectorAll('.ex.on').forEach(x=>x.classList.remove('on'));$('ex'+q.i).classList.add('on')}
+function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function tick(){left--;const q=Q[qi];if(q&&q.k=='w'&&X[q.i].side&&left==Math.floor(q.s/2))beep(660,.25);if(left>0&&left<=3)beep(520,.12);
+ if(left<=0){qi++;if(qi>=Q.length){stop();beep(880,.6);qi=Q.length;draw();return}left=Q[qi].s;beep(Q[qi].k=='w'?880:440,.35)}draw()}
+let wl=null;
+function stop(){clearInterval(timer);timer=null;$('go').textContent='Старт';try{wl&&wl.release();wl=null}catch(e){}}
+$('go').onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if(timer){stop();$('go').textContent='Продолжить';return}if(qi>=Q.length)build();timer=setInterval(tick,1000);$('go').textContent='Пауза';draw();try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wl=w}).catch(()=>{})}catch(e){}};
+$('skip').onclick=()=>{if(qi<Q.length){qi++;if(qi<Q.length)left=Q[qi].s;else stop();draw()}};
+$('reset').onclick=()=>{stop();build();draw()};
+$('lv').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;lv=+b.dataset.i;try{localStorage.setItem('skiLv',lv)}catch(e){}stop();build();lvUI();draw()};
+build();lvUI();draw();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
